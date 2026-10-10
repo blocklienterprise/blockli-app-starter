@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Blockli App Starter",
+    "slug": "blockli-app-starter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "blockliappstarter",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {},
+    "plugins": [
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      },
+      "blockli": {
+        "projectKey": ""
+      }
+    }
+  }
+}

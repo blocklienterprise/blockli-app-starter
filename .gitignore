@@ -11,19 +11,17 @@ expo-env.d.ts
 /ios
 /android
 
-# Studio owns the build configuration and registry login
-eas.json
-.npmrc
+# Do not ignore eas.json or .npmrc here. Studio writes both into its build
+# workspace, and the build upload skips anything this file ignores.
 
 # Secrets and credentials: Studio injects these per app, never commit them
 .env
-.env.*
+.env*.local
 credentials.json
 google-services.json
 GoogleService-Info.plist
 *firebase-adminsdk*.json
 *.jks
-*.keystore
 *.p8
 *.p12
 *.pem

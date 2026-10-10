@@ -3,6 +3,29 @@
 This is a customer app built on the Blockli SDK. It is built, previewed and
 released only through Blockli Studio. Follow these rules for every change.
 
+## Use the Blockli MCP tools first
+
+The `blockli-studio` MCP server is the source of truth for how to build on the
+Blockli SDK. Do not guess hook names, item fields or patterns from memory or from
+`node_modules`; ask the tools.
+
+- **Before writing a screen:** call `get_theme_build_workflow` for the ordered
+  steps, then the tools it points to (for example `list_collections`,
+  `get_collection_hook_signature`, `inspect_type_fields`, `get_detail_hook_signature`).
+- **For this app's own content types:** `list_sources`, then `get_source_schema`.
+- **Before calling a change done:** run the matching `validate_*` tool on the code
+  you wrote (`validate_theme_mapping`, `validate_detail_mapping`,
+  `validate_app_flow_mapping`, and the auth ones for login or logout work).
+- **After the change syncs to the device:** `get_active_preview`, then
+  `get_preview_logs` or `search_preview_logs` to confirm it runs without errors.
+- **Before the user ships:** `classify_change_type` with the changed files, and
+  tell them whether it needs a new build.
+
+If the `blockli-studio` tools are not available, stop and tell the user to connect
+them: in Blockli Studio, open the app's Development page, generate a token under
+"Connect Your Coding Agent", and set `BLOCKLI_MCP_URL` and `BLOCKLI_MCP_TOKEN` in
+the terminal that starts the agent. Do not write SDK code without them.
+
 ## Boundaries
 
 - **UI only.** This app owns screens, components, navigation and styling.

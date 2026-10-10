@@ -20,8 +20,33 @@ configuration, and access to the Blockli SDK.
 5. **Turn on local sync.** Studio shows a command and a one-time token. Run the
    command from inside your local copy of this repository and paste the token when asked.
 
+6. **Connect your coding agent.** On the same page, generate a token under
+   "Connect Your Coding Agent" and run the two `export` lines Studio gives you in
+   the terminal where you start your agent. See [Working with a coding agent](#working-with-a-coding-agent).
+
 From then on, saving a file on your machine updates the app on your device within
 a second or two.
+
+## Working with a coding agent
+
+Blockli Studio hosts an MCP server that teaches coding agents how to build on the
+Blockli SDK: which hooks to use, what fields each item has, ready-made snippets,
+and checks that catch mistakes before you ship. It can also read the runtime logs
+from your live preview, so the agent can see what happened on your device.
+
+This repository already contains the connection settings for Claude Code
+(`.mcp.json`) and Cursor (`.cursor/mcp.json`). They read two environment variables,
+so no secret is ever stored in the repository:
+
+```bash
+export BLOCKLI_MCP_URL=...     # shown in Studio
+export BLOCKLI_MCP_TOKEN=...   # shown once, when you generate the token
+```
+
+Each token only reaches the app it was generated for. You can revoke it from the
+same Studio page at any time.
+
+`AGENTS.md` tells the agent to consult these tools before writing code.
 
 ## How local sync behaves
 
@@ -50,6 +75,7 @@ Commit and push the change, rebuild in Studio, then carry on.
 
 ```
 App.tsx                     Starts the app: loads config, restores sign-in, shows login or tabs
+assets/                     Placeholder icon and splash images. Studio replaces them with your branding
 app.json, app.config.js     App settings. Identity values are left empty for Studio to fill in
 src/
   config.ts                 The config URL Studio provides, and storage key names
@@ -82,7 +108,8 @@ The other screens are examples of the two patterns you will use most:
   project IDs in the code. Studio injects them.
 - **Leave the build setup to Studio.** Do not add `eas.json`, `expo-dev-client`,
   `expo-updates` or an `.npmrc`. Studio adds what each build needs.
-- **Never commit secrets.** The `.gitignore` already excludes credential files; keep it that way.
+- **Never commit secrets.** The `.gitignore` already excludes credential files; keep it
+  that way, and keep your MCP token in an environment variable, not in a file.
 
 ## Installing dependencies locally
 

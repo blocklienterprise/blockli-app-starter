@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "blockli-studio": {
+      "type": "http",
+      "url": "${BLOCKLI_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${BLOCKLI_MCP_TOKEN}"
+      }
+    }
+  }
+}

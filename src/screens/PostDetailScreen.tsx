@@ -6,10 +6,10 @@ import { useDetail, type PostProps } from "@blocklienterprise/runtime";
 
 import { ScreenState } from "../components/ScreenState";
 import { textField } from "../lib/text";
-import type { HomeStackParamList } from "../navigation/types";
+import type { RootStackParamList } from "../navigation/types";
 import { colors, radius, spacing, typography } from "../theme";
 
-type Props = NativeStackScreenProps<HomeStackParamList, "PostDetail">;
+type Props = NativeStackScreenProps<RootStackParamList, "PostDetail">;
 
 type ContentBlock =
   | { kind: "heading"; text: string }

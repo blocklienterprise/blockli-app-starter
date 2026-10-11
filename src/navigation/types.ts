@@ -1,12 +1,12 @@
-import type { ContentItem } from "@blocklienterprise/core";
+import type { ContentItem, NavigationItem } from "@blocklienterprise/core";
 
-export type HomeStackParamList = {
+// The screens that open on top of the tabs. The tabs themselves are declared in
+// FixedTabs.tsx, or come from the site's menu in SiteMenuTabs.tsx.
+export type RootStackParamList = {
+  Tabs: undefined;
+  MenuItem: { item: NavigationItem; title: string };
   Posts: undefined;
   PostDetail: { item: ContentItem };
-};
-
-export type RootTabParamList = {
-  Home: undefined;
-  Custom: undefined;
+  Example: undefined;
   Account: undefined;
 };

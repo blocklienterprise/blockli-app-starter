@@ -10,8 +10,16 @@ depending on how the user named it) is the source of truth for how to build on t
 Blockli SDK. Do not guess hook names, item fields or patterns from memory or from
 `node_modules`; ask the tools.
 
-- **Before writing a screen:** call `get_theme_build_workflow` for the ordered
-  steps, then the tools it points to (for example `list_collections`,
+- **Before building a feature** (purchases, access control, push, deep links,
+  podcasts, messaging, settings, courses, sign-up and more): call
+  `list_feature_playbooks`, then `get_feature_playbook` for it, and follow its steps.
+  It names the hooks to use, the native packages to install and the mistakes to avoid.
+- **Before using any SDK hook, helper, component or constant:** call
+  `inspect_sdk_symbol` with its name to get the exact arguments and result fields.
+  Use `list_sdk_symbols` to find one. The SDK's source is not available in this
+  repository, so never guess a signature.
+- **Before writing a list or detail screen:** call `get_theme_build_workflow` for the
+  ordered steps, then the tools it points to (for example `list_collections`,
   `get_collection_hook_signature`, `inspect_type_fields`, `get_detail_hook_signature`).
 - **For this app's own content types:** `list_sources`, then `get_source_schema`.
 - **Before calling a change done:** run the matching `validate_*` tool on the code

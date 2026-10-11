@@ -99,6 +99,16 @@ The other screens are examples of the two patterns you will use most:
 - **A list:** `src/screens/HomeScreen.tsx` uses `useCollection("posts")`.
 - **A detail view:** `src/screens/PostDetailScreen.tsx` uses `useDetail("post", item)`.
 
+## Apple and Google sign-in
+
+The login screen shows "Continue with Apple" and "Continue with Google" when those
+providers are switched on in your WordPress site's Blockli settings. There is
+nothing to configure in this repository: Studio reads the setting at build time and
+prepares the app, and the SDK handles the sign-in itself.
+
+Turning a provider on or off changes native setup, so it takes effect in the next
+build you create in Studio, not through local sync. Apple sign-in appears on iOS only.
+
 ## Rules of the road
 
 - **Get data through the SDK.** Use the hooks from `@blocklienterprise/runtime`

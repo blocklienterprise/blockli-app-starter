@@ -66,6 +66,11 @@ Prefer solving the task in TypeScript with what is already installed.
 - **Signed-in user and config:** `useBlockli()`.
 - **Sign-in and sign-out:** `useSession()` from `src/session.tsx`. Do not
   implement authentication yourself.
+- **Apple and Google sign-in:** render `session.socialProviders` and call
+  `session.socialLogin(provider)`, as `src/screens/LoginScreen.tsx` does. Never
+  collect provider tokens, read provider settings or call a sign-in endpoint
+  directly, and do not hardcode client IDs or URL schemes; `app.config.js` takes
+  them from Studio's build flags.
 - **Styling:** use the tokens in `src/theme.ts`; do not scatter raw colours or sizes.
 - **Text from WordPress** can be HTML or `{ rendered }` objects; use `textField`
   from `src/lib/text.ts`.

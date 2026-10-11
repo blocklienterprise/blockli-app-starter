@@ -7,14 +7,18 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AppleAuthentication } from "../nativeSocialAuth";
 import type { Session } from "../session";
 import { colors, radius, spacing, typography } from "../theme";
 
+type SocialProvider = Session["socialProviders"][number];
+
 // Sign-in is owned by the SDK: this screen only collects the fields and calls
-// session.login(). It never talks to a server itself.
+// session.login() or session.socialLogin(). It never talks to a server itself.
 export function LoginScreen({ session }: { session: Session }) {
   const [error, setError] = React.useState("");
 
@@ -23,6 +27,16 @@ export function LoginScreen({ session }: { session: Session }) {
     const result = await session.login();
     if (!result.ok) {
       setError(result.error || result.message || "Could not sign in.");
+    }
+  }
+
+  // session.socialProviders lists the providers switched on in WordPress that this
+  // build can actually use, so there is nothing to configure here.
+  async function socialSignIn(provider: SocialProvider) {
+    setError("");
+    const result = await session.socialLogin(provider);
+    if (!result.ok) {
+      setError(result.error || result.message || `Could not sign in with ${provider.label}.`);
     }
   }
 
@@ -65,6 +79,38 @@ export function LoginScreen({ session }: { session: Session }) {
             <Text style={styles.buttonLabel}>Sign in</Text>
           )}
         </Pressable>
+
+        {session.socialProviders.length ? (
+          <>
+            <View style={styles.dividerRow}>
+              <View style={styles.divider} />
+              <Text style={styles.dividerLabel}>or</Text>
+              <View style={styles.divider} />
+            </View>
+            {session.socialProviders.map((provider) =>
+              provider.id === "apple" && AppleAuthentication ? (
+                // Apple requires its own button for Sign in with Apple.
+                <AppleAuthentication.AppleAuthenticationButton
+                  key={provider.id}
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={radius.sm}
+                  style={styles.appleButton}
+                  onPress={() => socialSignIn(provider)}
+                />
+              ) : (
+                <Pressable
+                  key={provider.id}
+                  style={styles.socialButton}
+                  disabled={session.authLoading}
+                  onPress={() => socialSignIn(provider)}
+                >
+                  <Text style={styles.socialButtonLabel}>Continue with {provider.label}</Text>
+                </Pressable>
+              ),
+            )}
+          </>
+        ) : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -92,4 +138,18 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: { opacity: 0.5 },
   buttonLabel: { ...typography.body, color: colors.onPrimary, fontWeight: "600" },
+  dividerRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  divider: { flex: 1, height: 1, backgroundColor: colors.border },
+  dividerLabel: { ...typography.caption, color: colors.textMuted },
+  appleButton: { height: 48 },
+  socialButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    height: 48,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  socialButtonLabel: { ...typography.body, color: colors.text, fontWeight: "600" },
 });

@@ -12,6 +12,7 @@ import {
 
 import { ScreenState } from "./src/components/ScreenState";
 import { CONFIG_URL, STORAGE_KEYS } from "./src/config";
+import { nativeSocialAuth } from "./src/nativeSocialAuth";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { SessionProvider, type Session } from "./src/session";
 import { LoginScreen } from "./src/screens/LoginScreen";
@@ -40,6 +41,7 @@ function Boot() {
     platformFallbackConfigUrl: CONFIG_URL,
     storage: AsyncStorage,
     storageKeys: STORAGE_KEYS,
+    nativeSocialAuth,
   });
   const providerProps = useManagedBlockliProviderProps({});
 

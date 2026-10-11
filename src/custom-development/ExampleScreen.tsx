@@ -5,8 +5,9 @@ import { useBlockli } from "@blocklienterprise/runtime";
 import { textField } from "../lib/text";
 import { colors, radius, spacing, typography } from "../theme";
 
-// Your code goes here. This screen is the "Custom" tab: replace it, or add more
-// screens beside it and register them in src/navigation/RootNavigator.tsx.
+// Your code goes here. This screen opens from the More tab: replace it, or add
+// more screens beside it. To open a screen from the site's menu, register it in
+// src/navigation/moduleScreens.tsx.
 export function ExampleScreen() {
   const { authUser } = useBlockli();
   const name = textField(authUser, ["displayName", "display_name", "name", "username"]);

@@ -84,8 +84,14 @@ Prefer solving the task in TypeScript with what is already installed.
 - **Styling:** use the tokens in `src/theme.ts`; do not scatter raw colours or sizes.
 - **Text from WordPress** can be HTML or `{ rendered }` objects; use `textField`
   from `src/lib/text.ts`.
-- **New screens** go in `src/custom-development` and are registered in
-  `src/navigation/RootNavigator.tsx`.
+- **Tabs and menus come from the site, not from code.** The site owner sets up
+  the tab bar and More menu in WordPress, per member. `RootNavigator.tsx` builds
+  the tabs from that; never replace it with a fixed list of tabs. Read the
+  `navigation` playbook before changing it.
+- **New screens** go in `src/custom-development`. To open one from the site's
+  menu, add it to `MODULE_SCREENS` in `src/navigation/moduleScreens.tsx` under
+  the item's module. A screen that only opens from another screen is added to
+  the stack in `src/navigation/RootNavigator.tsx`.
 
 ## Working method
 

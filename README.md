@@ -92,9 +92,14 @@ src/
 
 ## Where to put your code
 
-Start in `src/custom-development`. `ExampleScreen.tsx` is wired up as the
-"Custom" tab; replace it, or add screens beside it and register them in
-`src/navigation/RootNavigator.tsx`.
+Start in `src/custom-development`. `ExampleScreen.tsx` opens from the More tab;
+replace it, or add screens beside it.
+
+The tab bar is not declared in code. It is the menu set up for the app in
+WordPress, and it can differ per member. `src/navigation/RootNavigator.tsx`
+builds the tabs from it, and `src/navigation/moduleScreens.tsx` decides which
+screen each menu item opens. A menu item with no screen yet shows a "not built
+yet" message naming what to add.
 
 The other screens are examples of the two patterns you will use most:
 

@@ -22,7 +22,7 @@ function Row({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-// The last tab. It lists the site's menu items that do not fit in the tab bar,
+// The last tab of the WordPress-driven tab bar. It lists the site's menu items that do not fit in the tab bar,
 // followed by this starter's own example screens.
 export function MoreScreen({ items, error, onRetry }: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();

@@ -7,6 +7,7 @@ import { useMenuLabel } from "./menuLabel";
 
 type MenuItemScreenProps = { item: NavigationItem };
 
+// Used by the WordPress-driven tab bar (SiteMenuTabs.tsx).
 // Which screen opens for each kind of menu item. Every item in the site's menu
 // has a `module`: activity, groups, members, profile, forums, notifications,
 // courses, shop, page or webview. When you build the screen for one, add it

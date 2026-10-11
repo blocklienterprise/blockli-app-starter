@@ -1,7 +1,7 @@
 import type { ContentItem, NavigationItem } from "@blocklienterprise/core";
 
-// The tabs come from the site's menu, so they are not listed here. These are
-// the screens that open on top of the tabs.
+// The screens that open on top of the tabs. The tabs themselves are declared in
+// FixedTabs.tsx, or come from the site's menu in SiteMenuTabs.tsx.
 export type RootStackParamList = {
   Tabs: undefined;
   MenuItem: { item: NavigationItem; title: string };

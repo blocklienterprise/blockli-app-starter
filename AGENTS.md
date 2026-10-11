@@ -84,14 +84,26 @@ Prefer solving the task in TypeScript with what is already installed.
 - **Styling:** use the tokens in `src/theme.ts`; do not scatter raw colours or sizes.
 - **Text from WordPress** can be HTML or `{ rendered }` objects; use `textField`
   from `src/lib/text.ts`.
-- **Tabs and menus come from the site, not from code.** The site owner sets up
-  the tab bar and More menu in WordPress, per member. `RootNavigator.tsx` builds
-  the tabs from that; never replace it with a fixed list of tabs. Read the
-  `navigation` playbook before changing it.
-- **New screens** go in `src/custom-development`. To open one from the site's
-  menu, add it to `MODULE_SCREENS` in `src/navigation/moduleScreens.tsx` under
-  the item's module. A screen that only opens from another screen is added to
-  the stack in `src/navigation/RootNavigator.tsx`.
+- **The tab bar has two modes**, chosen by `TAB_BAR` in
+  `src/navigation/RootNavigator.tsx`:
+  - `"fixed"` (the default): the tabs declared in `src/navigation/FixedTabs.tsx`.
+    Every member sees the same tabs.
+  - `"site-menu"`: the tab bar and More menu the site owner set up in WordPress,
+    which can differ per member. It is already built in
+    `src/navigation/SiteMenuTabs.tsx`. To use it, set `TAB_BAR` to `"site-menu"`
+    and nothing else; do not rebuild it.
+- **When the user asks about navigation, tabs or menus**, tell them both modes
+  exist and ask which they want before changing anything. If they want their
+  WordPress menu to drive the app, or want different members to see different
+  tabs, suggest `"site-menu"`.
+- **In `"site-menu"` mode**, each menu item has a module (activity, groups,
+  courses and so on). `MODULE_SCREENS` in `src/navigation/moduleScreens.tsx`
+  maps a module to its screen; an item with no screen shows a "not built yet"
+  message. Read the `navigation` playbook before changing how that mode works.
+- **New screens** go in `src/custom-development`. In `"fixed"` mode add them as
+  a tab in `FixedTabs.tsx`. In `"site-menu"` mode add them to `MODULE_SCREENS`
+  under the item's module. A screen that only opens from another screen is
+  added to the stack in `RootNavigator.tsx`.
 
 ## Working method
 

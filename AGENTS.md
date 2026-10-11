@@ -10,8 +10,16 @@ depending on how the user named it) is the source of truth for how to build on t
 Blockli SDK. Do not guess hook names, item fields or patterns from memory or from
 `node_modules`; ask the tools.
 
-- **Before writing a screen:** call `get_theme_build_workflow` for the ordered
-  steps, then the tools it points to (for example `list_collections`,
+- **Before building a feature** (purchases, access control, push, deep links,
+  podcasts, messaging, settings, courses, sign-up and more): call
+  `list_feature_playbooks`, then `get_feature_playbook` for it, and follow its steps.
+  It names the hooks to use, the native packages to install and the mistakes to avoid.
+- **Before using any SDK hook, helper, component or constant:** call
+  `inspect_sdk_symbol` with its name to get the exact arguments and result fields.
+  Use `list_sdk_symbols` to find one. The SDK's source is not available in this
+  repository, so never guess a signature.
+- **Before writing a list or detail screen:** call `get_theme_build_workflow` for the
+  ordered steps, then the tools it points to (for example `list_collections`,
   `get_collection_hook_signature`, `inspect_type_fields`, `get_detail_hook_signature`).
 - **For this app's own content types:** `list_sources`, then `get_source_schema`.
 - **Before calling a change done:** run the matching `validate_*` tool on the code
@@ -74,10 +82,33 @@ Prefer solving the task in TypeScript with what is already installed.
   directly, and do not hardcode client IDs or URL schemes; `app.config.js` takes
   them from Studio's build flags.
 - **Styling:** use the tokens in `src/theme.ts`; do not scatter raw colours or sizes.
+- **Text the app itself shows** (button labels, empty states, errors): read it
+  with `useTranslation()` from the SDK instead of typing it into the screen, so
+  the site owner can translate it. `App.tsx` already wraps the app in
+  `LocaleProvider`, which is what makes those lookups return text; do not remove
+  it. Find the available strings with the `list_chrome_strings` MCP tool.
 - **Text from WordPress** can be HTML or `{ rendered }` objects; use `textField`
   from `src/lib/text.ts`.
-- **New screens** go in `src/custom-development` and are registered in
-  `src/navigation/RootNavigator.tsx`.
+- **The tab bar has two modes**, chosen by `TAB_BAR` in
+  `src/navigation/RootNavigator.tsx`:
+  - `"fixed"` (the default): the tabs declared in `src/navigation/FixedTabs.tsx`.
+    Every member sees the same tabs.
+  - `"site-menu"`: the tab bar and More menu the site owner set up in WordPress,
+    which can differ per member. It is already built in
+    `src/navigation/SiteMenuTabs.tsx`. To use it, set `TAB_BAR` to `"site-menu"`
+    and nothing else; do not rebuild it.
+- **When the user asks about navigation, tabs or menus**, tell them both modes
+  exist and ask which they want before changing anything. If they want their
+  WordPress menu to drive the app, or want different members to see different
+  tabs, suggest `"site-menu"`.
+- **In `"site-menu"` mode**, each menu item has a module (activity, groups,
+  courses and so on). `MODULE_SCREENS` in `src/navigation/moduleScreens.tsx`
+  maps a module to its screen; an item with no screen shows a "not built yet"
+  message. Read the `navigation` playbook before changing how that mode works.
+- **New screens** go in `src/custom-development`. In `"fixed"` mode add them as
+  a tab in `FixedTabs.tsx`. In `"site-menu"` mode add them to `MODULE_SCREENS`
+  under the item's module. A screen that only opens from another screen is
+  added to the stack in `RootNavigator.tsx`.
 
 ## Working method
 

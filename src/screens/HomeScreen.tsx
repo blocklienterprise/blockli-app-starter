@@ -5,10 +5,10 @@ import { useCollection, type PostProps } from "@blocklienterprise/runtime";
 
 import { ScreenState } from "../components/ScreenState";
 import { textField } from "../lib/text";
-import type { HomeStackParamList } from "../navigation/types";
+import type { RootStackParamList } from "../navigation/types";
 import { colors, radius, spacing, typography } from "../theme";
 
-type Props = NativeStackScreenProps<HomeStackParamList, "Posts">;
+type Props = NativeStackScreenProps<RootStackParamList, "Posts">;
 
 // featured_media_url is the card image preview. The embedded featured media
 // source is the full featured image. They often point at the same file.

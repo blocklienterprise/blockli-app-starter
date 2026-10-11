@@ -1,40 +1,43 @@
 import React from "react";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { ExampleScreen } from "../custom-development/ExampleScreen";
 import { AccountScreen } from "../screens/AccountScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { PostDetailScreen } from "../screens/PostDetailScreen";
-import { colors } from "../theme";
-import type { HomeStackParamList, RootTabParamList } from "./types";
+import { FixedTabs } from "./FixedTabs";
+import { MenuItemScreen } from "./moduleScreens";
+import { SiteMenuTabs } from "./SiteMenuTabs";
+import type { RootStackParamList } from "./types";
 
-const Tab = createBottomTabNavigator<RootTabParamList>();
-const HomeStack = createNativeStackNavigator<HomeStackParamList>();
+type TabBarMode = "fixed" | "site-menu";
 
-function HomeStackNavigator() {
-  return (
-    <HomeStack.Navigator>
-      <HomeStack.Screen name="Posts" component={HomeScreen} options={{ title: "Home" }} />
-      <HomeStack.Screen name="PostDetail" component={PostDetailScreen} options={{ title: "" }} />
-    </HomeStack.Navigator>
-  );
-}
+// Where the tab bar comes from.
+//   "fixed"      The tabs declared in FixedTabs.tsx. Simple, and the same for
+//                every member.
+//   "site-menu"  The tab bar and More menu the site owner set up in WordPress,
+//                which can differ per member. Already built in SiteMenuTabs.tsx;
+//                changing this value is all it takes to switch.
+const TAB_BAR = "fixed" as TabBarMode;
 
-// The app's tabs. Add your own screens here.
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// The tabs, plus the screens that open on top of them.
 export function RootNavigator() {
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarIconStyle: { display: "none" },
-        tabBarLabelStyle: { fontSize: 14, fontWeight: "600" },
-      }}
-    >
-      <Tab.Screen name="Home" component={HomeStackNavigator} options={{ headerShown: false }} />
-      <Tab.Screen name="Custom" component={ExampleScreen} />
-      <Tab.Screen name="Account" component={AccountScreen} />
-    </Tab.Navigator>
+    <Stack.Navigator>
+      <Stack.Screen
+        name="Tabs"
+        component={TAB_BAR === "site-menu" ? SiteMenuTabs : FixedTabs}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen name="MenuItem" options={({ route }) => ({ title: route.params.title })}>
+        {({ route }) => <MenuItemScreen item={route.params.item} />}
+      </Stack.Screen>
+      <Stack.Screen name="Posts" component={HomeScreen} />
+      <Stack.Screen name="PostDetail" component={PostDetailScreen} options={{ title: "" }} />
+      <Stack.Screen name="Example" component={ExampleScreen} />
+      <Stack.Screen name="Account" component={AccountScreen} />
+    </Stack.Navigator>
   );
 }

@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   BlockliProvider,
+  LocaleProvider,
   useBlockli,
   useBlockliSession,
   useManagedBlockliProviderProps,
@@ -33,7 +34,8 @@ function AuthGate({ session }: { session: Session }) {
 }
 
 // Loads the app's runtime config and restores any saved sign-in, then mounts
-// <BlockliProvider> so every screen below it can use the SDK hooks.
+// <BlockliProvider> so every screen below it can use the SDK hooks. <LocaleProvider>
+// loads the app's translated text for useTranslation().
 function Boot() {
   const session = useBlockliSession({
     defaultConfigUrl: CONFIG_URL,
@@ -69,9 +71,11 @@ function Boot() {
 
   return (
     <BlockliProvider {...providerProps}>
-      <SessionProvider value={session}>
-        <AuthGate session={session} />
-      </SessionProvider>
+      <LocaleProvider>
+        <SessionProvider value={session}>
+          <AuthGate session={session} />
+        </SessionProvider>
+      </LocaleProvider>
     </BlockliProvider>
   );
 }

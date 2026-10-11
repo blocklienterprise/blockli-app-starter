@@ -6,7 +6,7 @@ import { textField } from "../lib/text";
 import { colors, radius, spacing, typography } from "../theme";
 
 // Your code goes here. This screen is the "Custom" tab: replace it, or add more
-// screens beside it and register them in src/navigation/RootNavigator.tsx.
+// screens beside it and register them in src/navigation/FixedTabs.tsx.
 export function ExampleScreen() {
   const { authUser } = useBlockli();
   const name = textField(authUser, ["displayName", "display_name", "name", "username"]);

@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from "expo";
 import type * as AppleAuthenticationModule from "expo-apple-authentication";
 
 // Apple and Google sign-in rely on native code that is only present in builds
@@ -11,9 +12,14 @@ function load<T>(loader: () => T): T | null {
   }
 }
 
-export const AppleAuthentication = load(
-  () => require("expo-apple-authentication") as typeof AppleAuthenticationModule,
-);
+// The Apple package loads without complaint even when its native code is missing
+// (its button then renders an "Unimplemented component" box), so ask the build
+// directly whether the native module is there.
+const appleIsInThisBuild = Boolean(requireOptionalNativeModule("ExpoAppleAuthentication"));
+
+export const AppleAuthentication = appleIsInThisBuild
+  ? load(() => require("expo-apple-authentication") as typeof AppleAuthenticationModule)
+  : null;
 
 const GoogleSignin = load(
   () => require("@react-native-google-signin/google-signin").GoogleSignin as unknown,

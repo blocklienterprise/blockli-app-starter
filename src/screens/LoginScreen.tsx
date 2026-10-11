@@ -41,6 +41,11 @@ export function LoginScreen({ session }: { session: Session }) {
   }
 
   const canSubmit = Boolean(session.username && session.password) && !session.authLoading;
+  // Apple sign-in needs native code. In a build made before it was added, leave the
+  // button out; it appears in the next build.
+  const socialProviders = session.socialProviders.filter(
+    (provider) => provider.id !== "apple" || AppleAuthentication,
+  );
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -80,14 +85,14 @@ export function LoginScreen({ session }: { session: Session }) {
           )}
         </Pressable>
 
-        {session.socialProviders.length ? (
+        {socialProviders.length ? (
           <>
             <View style={styles.dividerRow}>
               <View style={styles.divider} />
               <Text style={styles.dividerLabel}>or</Text>
               <View style={styles.divider} />
             </View>
-            {session.socialProviders.map((provider) =>
+            {socialProviders.map((provider) =>
               provider.id === "apple" && AppleAuthentication ? (
                 // Apple requires its own button for Sign in with Apple.
                 <AppleAuthentication.AppleAuthenticationButton

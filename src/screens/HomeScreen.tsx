@@ -1,8 +1,7 @@
 import React from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text } from "react-native";
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { formatDate } from "@blocklienterprise/core";
-import { useCollection } from "@blocklienterprise/runtime";
+import { useCollection, type PostProps } from "@blocklienterprise/runtime";
 
 import { ScreenState } from "../components/ScreenState";
 import { textField } from "../lib/text";
@@ -11,10 +10,18 @@ import { colors, radius, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<HomeStackParamList, "Posts">;
 
+// featured_media_url is the card image preview. The embedded featured media
+// source is the full featured image. They often point at the same file.
+function postImages(item: PostProps): { previewUrl: string; featuredUrl: string } {
+  const previewUrl = item.featured_media_url?.trim() ?? "";
+  const featuredUrl = item._embedded?.["wp:featuredmedia"]?.[0]?.source_url?.trim() ?? "";
+  return { previewUrl, featuredUrl };
+}
+
 // A list screen. useCollection() fetches, caches and paginates; this screen
 // only decides how the items look. Swap "posts" for any other collection type.
 export function HomeScreen({ navigation }: Props) {
-  const posts = useCollection("posts");
+  const posts = useCollection<PostProps>("posts");
 
   if (posts.loading && posts.items.length === 0) {
     return <ScreenState busy />;
@@ -43,18 +50,41 @@ export function HomeScreen({ navigation }: Props) {
       }}
       onEndReachedThreshold={0.5}
       ListEmptyComponent={<ScreenState title="No posts yet" />}
-      renderItem={({ item }) => (
-        <Pressable
-          style={styles.card}
-          onPress={() => navigation.navigate("PostDetail", { item })}
-        >
-          <Text style={styles.cardTitle}>{textField(item, ["title", "name"]) || "Untitled"}</Text>
-          <Text style={styles.cardMeta}>{formatDate(textField(item, ["date"]))}</Text>
-          <Text style={styles.cardExcerpt} numberOfLines={3}>
-            {textField(item, ["excerpt", "summary"])}
-          </Text>
-        </Pressable>
-      )}
+      renderItem={({ item }) => {
+        const title = textField(item, ["title", "name"]) || "Untitled";
+        const { previewUrl, featuredUrl } = postImages(item);
+        const heroUrl = featuredUrl || previewUrl;
+        const showPreview = Boolean(previewUrl && previewUrl !== heroUrl);
+
+        return (
+          <Pressable
+            style={styles.card}
+            accessibilityRole="button"
+            accessibilityLabel={title}
+            onPress={() => navigation.navigate("PostDetail", { item })}
+          >
+            {heroUrl ? (
+              <Image
+                style={styles.featured}
+                source={{ uri: heroUrl }}
+                resizeMode="cover"
+                accessibilityLabel={title}
+              />
+            ) : null}
+            <View style={styles.body}>
+              {showPreview ? (
+                <Image
+                  style={styles.preview}
+                  source={{ uri: previewUrl }}
+                  resizeMode="cover"
+                  accessibilityLabel={title}
+                />
+              ) : null}
+              <Text style={styles.cardTitle}>{title}</Text>
+            </View>
+          </Pressable>
+        );
+      }}
     />
   );
 }
@@ -63,12 +93,26 @@ const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, gap: spacing.md, padding: spacing.md },
   card: {
-    gap: spacing.xs,
-    padding: spacing.md,
+    overflow: "hidden",
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
-  cardTitle: { ...typography.heading, color: colors.text },
-  cardMeta: { ...typography.caption, color: colors.textMuted },
-  cardExcerpt: { ...typography.body, color: colors.textMuted },
+  featured: {
+    width: "100%",
+    aspectRatio: 16 / 9,
+    backgroundColor: colors.border,
+  },
+  body: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  preview: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.sm,
+    backgroundColor: colors.border,
+  },
+  cardTitle: { flex: 1, ...typography.heading, color: colors.text },
 });

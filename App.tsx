@@ -11,7 +11,7 @@ import {
 } from "@blocklienterprise/runtime";
 
 import { ScreenState } from "./src/components/ScreenState";
-import { CONFIG_URL, STORAGE_KEYS } from "./src/config";
+import { CONFIG_URL, REWRITE_ORIGINS, STORAGE_KEYS } from "./src/config";
 import { nativeSocialAuth } from "./src/nativeSocialAuth";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { SessionProvider, type Session } from "./src/session";
@@ -39,6 +39,7 @@ function Boot() {
     defaultConfigUrl: CONFIG_URL,
     envConfigUrl: CONFIG_URL,
     platformFallbackConfigUrl: CONFIG_URL,
+    rewriteOrigins: REWRITE_ORIGINS,
     storage: AsyncStorage,
     storageKeys: STORAGE_KEYS,
     nativeSocialAuth,

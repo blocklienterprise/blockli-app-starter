@@ -21,8 +21,8 @@ configuration, and access to the Blockli SDK.
    command from inside your local copy of this repository and paste the token when asked.
 
 6. **Connect your coding agent.** On the same page, generate a token under
-   "Connect Your Coding Agent" and run the two `export` lines Studio gives you in
-   the terminal where you start your agent. See [Working with a coding agent](#working-with-a-coding-agent).
+   "Connect Your Coding Agent", copy the Connection URL, and paste it into your
+   agent's desktop app. See [Working with a coding agent](#working-with-a-coding-agent).
 
 From then on, saving a file on your machine updates the app on your device within
 a second or two.
@@ -34,17 +34,19 @@ Blockli SDK: which hooks to use, what fields each item has, ready-made snippets,
 and checks that catch mistakes before you ship. It can also read the runtime logs
 from your live preview, so the agent can see what happened on your device.
 
-This repository already contains the connection settings for Claude Code
-(`.mcp.json`) and Cursor (`.cursor/mcp.json`). They read two environment variables,
-so no secret is ever stored in the repository:
+To connect, generate a token on your app's Development page in Studio and copy the
+**Connection URL** it gives you. Then add it as an MCP server in your agent's
+desktop app:
 
-```bash
-export BLOCKLI_MCP_URL=...     # shown in Studio
-export BLOCKLI_MCP_TOKEN=...   # shown once, when you generate the token
-```
+- **Claude:** Customize > Connectors > Add custom connector, and paste the URL.
+- **Codex:** Settings > MCP servers > Add server, choose Streamable HTTP, and paste the URL.
+- **Cursor:** Cursor Settings > MCP > New MCP Server, and set the URL as the server's `url`.
 
-Each token only reaches the app it was generated for. You can revoke it from the
-same Studio page at any time.
+The Blockli documentation has the full steps under Studio Cloud > Coding Agent (MCP).
+
+The Connection URL contains your token, so it works like a password. Keep it in
+your agent's settings, never in this repository. Each one only reaches the app it
+was generated for, and you can revoke it from the same Studio page at any time.
 
 `AGENTS.md` tells the agent to consult these tools before writing code.
 
@@ -119,7 +121,7 @@ build you create in Studio, not through local sync. Apple sign-in appears on iOS
 - **Leave the build setup to Studio.** Do not add `eas.json`, `expo-dev-client`,
   `expo-updates` or an `.npmrc`. Studio adds what each build needs.
 - **Never commit secrets.** The `.gitignore` already excludes credential files; keep it
-  that way, and keep your MCP token in an environment variable, not in a file.
+  that way, and keep your MCP Connection URL and token out of the repository.
 
 ## Installing dependencies locally
 

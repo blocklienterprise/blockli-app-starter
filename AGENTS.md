@@ -5,7 +5,8 @@ released only through Blockli Studio. Follow these rules for every change.
 
 ## Use the Blockli MCP tools first
 
-The `blockli-studio` MCP server is the source of truth for how to build on the
+The Blockli Studio MCP server (it may appear as `blockli-studio` or `Blockli Studio`,
+depending on how the user named it) is the source of truth for how to build on the
 Blockli SDK. Do not guess hook names, item fields or patterns from memory or from
 `node_modules`; ask the tools.
 
@@ -21,10 +22,11 @@ Blockli SDK. Do not guess hook names, item fields or patterns from memory or fro
 - **Before the user ships:** `classify_change_type` with the changed files, and
   tell them whether it needs a new build.
 
-If the `blockli-studio` tools are not available, stop and tell the user to connect
+If the Blockli Studio tools are not available, stop and tell the user to connect
 them: in Blockli Studio, open the app's Development page, generate a token under
-"Connect Your Coding Agent", and set `BLOCKLI_MCP_URL` and `BLOCKLI_MCP_TOKEN` in
-the terminal that starts the agent. Do not write SDK code without them.
+"Connect Your Coding Agent", copy the Connection URL, and add it as an MCP server
+in this agent's settings. Do not write SDK code without them. Never write the
+Connection URL or token into a file in this repository.
 
 ## Boundaries
 

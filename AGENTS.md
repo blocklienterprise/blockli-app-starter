@@ -82,6 +82,11 @@ Prefer solving the task in TypeScript with what is already installed.
   directly, and do not hardcode client IDs or URL schemes; `app.config.js` takes
   them from Studio's build flags.
 - **Styling:** use the tokens in `src/theme.ts`; do not scatter raw colours or sizes.
+- **Text the app itself shows** (button labels, empty states, errors): read it
+  with `useTranslation()` from the SDK instead of typing it into the screen, so
+  the site owner can translate it. `App.tsx` already wraps the app in
+  `LocaleProvider`, which is what makes those lookups return text; do not remove
+  it. Find the available strings with the `list_chrome_strings` MCP tool.
 - **Text from WordPress** can be HTML or `{ rendered }` objects; use `textField`
   from `src/lib/text.ts`.
 - **The tab bar has two modes**, chosen by `TAB_BAR` in

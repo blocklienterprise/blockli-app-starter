@@ -17,7 +17,12 @@ export function AccountScreen() {
         {textField(authUser, ["displayName", "display_name", "name", "username"]) || "Signed in"}
       </Text>
       <Text style={styles.email}>{textField(authUser, ["email", "user_email"])}</Text>
-      <Pressable style={styles.button} onPress={() => session.logout()}>
+      <Pressable
+        style={styles.button}
+        onPress={async () => {
+          await session.logout();
+        }}
+      >
         <Text style={styles.buttonLabel}>Sign out</Text>
       </Pressable>
     </View>

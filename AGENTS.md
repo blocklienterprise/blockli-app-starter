@@ -103,8 +103,10 @@ Prefer solving the task in TypeScript with what is already installed.
   tabs, suggest `"site-menu"`.
 - **In `"site-menu"` mode**, each menu item has a module (activity, groups,
   courses and so on). `MODULE_SCREENS` in `src/navigation/moduleScreens.tsx`
-  maps a module to its screen; an item with no screen shows a "not built yet"
-  message. Read the `navigation` playbook before changing how that mode works.
+  maps a module to its screen. An item with no screen stays in the menu and shows
+  a "not built yet" note in development and a translated "isn't available yet"
+  message in a released app; a screen that throws shows the same instead of
+  crashing the app. Read the `navigation` playbook before changing how that mode works.
 - **New screens** go in `src/custom-development`. In `"fixed"` mode add them as
   a tab in `FixedTabs.tsx`. In `"site-menu"` mode add them to `MODULE_SCREENS`
   under the item's module. A screen that only opens from another screen is

@@ -103,7 +103,8 @@ The tab bar has two modes, chosen by `TAB_BAR` in
 - `"site-menu"`: the tab bar and More menu set up for the app in WordPress,
   which can differ per member. It is already built; change the value to switch.
   `src/navigation/moduleScreens.tsx` then decides which screen each menu item
-  opens, and an item with no screen yet shows a "not built yet" message.
+  opens. An item with no screen yet stays in the menu and shows a "not built yet"
+  note in development, or an "isn't available yet" message in a released app.
 
 The other screens are examples of the two patterns you will use most:
 

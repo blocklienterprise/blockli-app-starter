@@ -41,8 +41,16 @@ Connection URL or token into a file in this repository.
 - **UI only.** This app owns screens, components, navigation and styling.
 - **All data comes from the SDK.** Import hooks from `@blocklienterprise/runtime`
   and helpers and types from `@blocklienterprise/core`. Never add `fetch`, axios,
-  endpoint URLs or request code to this app. If the SDK has no hook for what is
+  full endpoint URLs or request code to this app. If the SDK has no hook for what is
   needed, stop and say so instead of working around it.
+- **Custom endpoints on the site** (REST routes a plugin adds to the member's
+  WordPress site) are reached with `useSiteQuery(path)` to read and
+  `useSiteMutation(path, method)` to write. The path is relative to the site's REST
+  root (for example `"oatfit/v1/me/today"`); the SDK adds the site address, the
+  member's sign-in and the cache, and refuses full addresses and `..`. Define one
+  small hook per endpoint in `src/custom-development` that names the path and the
+  payload type, and call that hook from screens. Read the `custom-endpoints`
+  playbook first. The site's route, not the app, decides who may see or change what.
 - **Import from the package root only.** No deep imports such as
   `@blocklienterprise/runtime/src/...` or `.../dist/...`.
 - **No hardcoded identity.** Never write a site URL, tenant or app ID, bundle
@@ -115,7 +123,6 @@ Prefer solving the task in TypeScript with what is already installed.
 ## Working method
 
 - TypeScript, strict mode. Do not use `any` to silence errors.
-- Dependencies cannot be installed locally (the SDK packages are private), so do
-  not rely on running the app or `npm install`. Changes are verified through the
-  Studio live preview with local sync.
-- Do not commit or push unless the user asks.
+- The SDK packages are private, so a local install may not work. When it does
+  not, do not rely on running the app or `npm install`; changes are verified
+  through the Studio live preview with local sync.

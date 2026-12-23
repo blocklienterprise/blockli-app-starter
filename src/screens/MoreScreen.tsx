@@ -2,14 +2,14 @@ import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { NavigationItem } from "@blocklienterprise/core";
+import type { MoreMenuDivider, MoreMenuEntry } from "@blocklienterprise/core";
 
 import { useMenuLabel } from "../navigation/menuLabel";
 import type { RootStackParamList } from "../navigation/types";
 import { colors, radius, spacing, typography } from "../theme";
 
 type Props = {
-  items: NavigationItem[];
+  items: MoreMenuEntry[];
   error?: string;
   onRetry?: () => void;
 };
@@ -20,6 +20,10 @@ function Row({ label, onPress }: { label: string; onPress: () => void }) {
       <Text style={styles.rowLabel}>{label}</Text>
     </Pressable>
   );
+}
+
+function isDivider(entry: MoreMenuEntry): entry is MoreMenuDivider {
+  return (entry as MoreMenuDivider).type === "divider";
 }
 
 // The last tab of the WordPress-driven tab bar. It lists the site's menu items that do not fit in the tab bar,
@@ -38,7 +42,18 @@ export function MoreScreen({ items, error, onRetry }: Props) {
         </View>
       ) : null}
 
-      {items.map((item) => {
+      {items.map((item, index) => {
+        // A divider starts a new group, with a section title when the site gave one.
+        if (isDivider(item)) {
+          const title = label(item.label);
+          return title ? (
+            <Text key={`divider-${index}`} style={styles.sectionTitle}>
+              {title}
+            </Text>
+          ) : (
+            <View key={`divider-${index}`} style={styles.divider} />
+          );
+        }
         const title = label(item.label, item.route);
         return (
           <Row
@@ -70,6 +85,11 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textMuted,
     marginTop: spacing.md,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.border,
+    marginVertical: spacing.sm,
   },
   notice: {
     padding: spacing.md,

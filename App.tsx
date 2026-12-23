@@ -12,6 +12,7 @@ import {
   useBlockliSession,
   useClerkExternalAuth,
   useManagedBlockliProviderProps,
+  useTranslation,
   useWordPressSite,
   type BlockliExternalAuth,
 } from "@blocklienterprise/runtime";
@@ -36,6 +37,7 @@ import { LoginScreen } from "./src/screens/LoginScreen";
 function AuthGate({ session, usesClerk }: { session: Session; usesClerk: boolean }) {
   const { authUser } = useBlockli();
   const site = useWordPressSite();
+  const { t } = useTranslation();
   usePushRegistration();
 
   if (!authUser) {
@@ -44,8 +46,10 @@ function AuthGate({ session, usesClerk }: { session: Session; usesClerk: boolean
     // No WordPress site and no Clerk: there is no sign-in to show yet.
     return (
       <ScreenState
-        title="Sign-in isn't set up yet"
-        message="Choose Clerk in Blockli Studio (Setup › Sign-in), or add your own sign-in to this app."
+        title={t("signIn.notSetUp.title", { defaultValue: "Sign-in isn't set up yet" })}
+        message={t("signIn.notSetUp.message", {
+          defaultValue: "Choose Clerk in Blockli Studio (Setup › Sign-in), or add your own sign-in to this app.",
+        })}
       />
     );
   }

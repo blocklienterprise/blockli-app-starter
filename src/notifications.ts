@@ -44,10 +44,20 @@ async function hardwareId(): Promise<string | undefined> {
   return undefined;
 }
 
-// Asks once for permission, then returns this phone's push token, or undefined when
-// pushes aren't allowed or can't work here (a simulator, or no project id yet).
-async function pushToken(): Promise<string | undefined> {
-  if (!Device.isDevice) return undefined;
+// Why this phone has no push token. The phone is still registered without one.
+type NoToken = "simulator" | "permission-denied" | "no-project-id" | "token-failed";
+
+// Problems are logged with a "[push]" prefix (never the token itself), so when a
+// phone gets no notifications the device logs say which step stopped it.
+function logPushProblem(step: string, detail?: unknown) {
+  const message = detail instanceof Error ? detail.message : detail ? String(detail) : "";
+  console.warn(`[push] ${step}${message ? `: ${message}` : ""}`);
+}
+
+// Asks once for permission, then returns this phone's push token, or why there is
+// none: a simulator, permission denied, no project id yet, or Expo refused.
+async function pushToken(): Promise<{ token?: string; missing?: NoToken }> {
+  if (!Device.isDevice) return { missing: "simulator" };
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
       name: "Notifications",
@@ -56,13 +66,21 @@ async function pushToken(): Promise<string | undefined> {
   }
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== "granted") ({ status } = await Notifications.requestPermissionsAsync());
-  if (status !== "granted") return undefined;
+  if (status !== "granted") {
+    // The member's choice, not a setup problem: noted quietly.
+    console.info("[push] notifications are turned off for this app on this phone");
+    return { missing: "permission-denied" };
+  }
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-  if (!projectId) return undefined;
+  if (!projectId) {
+    logPushProblem("no EAS project id in this build, so no push token");
+    return { missing: "no-project-id" };
+  }
   try {
-    return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
-  } catch {
-    return undefined;
+    return { token: (await Notifications.getExpoPushTokenAsync({ projectId })).data };
+  } catch (error) {
+    logPushProblem("could not get a push token", error);
+    return { missing: "token-failed" };
   }
 }
 
@@ -76,29 +94,27 @@ export function usePushRegistration() {
     if (!signedIn) return undefined;
     let live = true;
 
-    async function register(token?: string) {
-      const [uuid, expoPushToken, hardware] = await Promise.all([
-        deviceId(),
-        token ? Promise.resolve(token) : pushToken(),
-        hardwareId(),
-      ]);
+    async function register() {
+      const [uuid, push, hardware] = await Promise.all([deviceId(), pushToken(), hardwareId()]);
       if (!live) return;
-      await registerDevice({
+      const result = await registerDevice({
         uuid,
-        expoPushToken,
+        expoPushToken: push.token,
         hardwareId: hardware,
         platform: Platform.OS,
         deviceModel: Device.modelName || undefined,
         appVersion: Application.nativeApplicationVersion || undefined,
         nativeBuild: Application.nativeBuildVersion || undefined,
       });
+      if (!result.ok) {
+        logPushProblem("registering this phone failed", `${result.status || "no answer"} ${result.error || ""}`.trim());
+      }
     }
 
-    register().catch(() => {});
-    const subscription = Notifications.addPushTokenListener(() => {
-      // The token changed: read the new one in Expo's format and register again.
-      register().catch(() => {});
-    });
+    const run = () => register().catch((error) => logPushProblem("registering this phone failed", error));
+    run();
+    // The token changed: read the new one in Expo's format and register again.
+    const subscription = Notifications.addPushTokenListener(run);
     return () => {
       live = false;
       subscription.remove();

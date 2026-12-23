@@ -2,6 +2,7 @@ import React from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useHostedAuth } from "@clerk/expo/hosted-auth";
+import { useTranslation } from "@blocklienterprise/runtime";
 
 import { colors, radius, spacing, typography } from "../theme";
 
@@ -14,6 +15,7 @@ import { colors, radius, spacing, typography } from "../theme";
 // in Clerk and the SDK will follow it.
 export function ClerkSignInScreen() {
   const { startHostedAuth } = useHostedAuth();
+  const { t } = useTranslation();
   const [busy, setBusy] = React.useState<"sign-in" | "sign-up" | "">("");
   const [error, setError] = React.useState("");
 
@@ -23,7 +25,7 @@ export function ClerkSignInScreen() {
     try {
       await startHostedAuth({ mode });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open sign-in.");
+      setError(err instanceof Error ? err.message : t("signIn.openFailed", { defaultValue: "Could not open sign-in." }));
     } finally {
       setBusy("");
     }
@@ -32,20 +34,24 @@ export function ClerkSignInScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.body}>
-        <Text style={styles.title}>Welcome</Text>
-        <Text style={styles.message}>Sign in or create an account to continue.</Text>
+        <Text style={styles.title}>{t("signIn.welcome", { defaultValue: "Welcome" })}</Text>
+        <Text style={styles.message}>
+          {t("signIn.prompt", { defaultValue: "Sign in or create an account to continue." })}
+        </Text>
         <Pressable style={styles.primary} disabled={Boolean(busy)} onPress={() => open("sign-in")}>
           {busy === "sign-in" ? (
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.primaryLabel}>Sign in</Text>
+            <Text style={styles.primaryLabel}>{t("signIn.signIn", { defaultValue: "Sign in" })}</Text>
           )}
         </Pressable>
         <Pressable style={styles.secondary} disabled={Boolean(busy)} onPress={() => open("sign-up")}>
           {busy === "sign-up" ? (
             <ActivityIndicator color={colors.primary} />
           ) : (
-            <Text style={styles.secondaryLabel}>Create an account</Text>
+            <Text style={styles.secondaryLabel}>
+              {t("signIn.createAccount", { defaultValue: "Create an account" })}
+            </Text>
           )}
         </Pressable>
         {error ? <Text style={styles.error}>{error}</Text> : null}

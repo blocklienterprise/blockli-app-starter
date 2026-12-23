@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useBlockli } from "@blocklienterprise/runtime";
 
 import { textField } from "../lib/text";
+import { useForgetPhone } from "../notifications";
 import { useSession } from "../session";
 import { colors, radius, spacing, typography } from "../theme";
 
@@ -10,6 +11,7 @@ import { colors, radius, spacing, typography } from "../theme";
 export function AccountScreen() {
   const { authUser } = useBlockli();
   const session = useSession();
+  const forgetPhone = useForgetPhone();
 
   return (
     <View style={styles.container}>
@@ -20,6 +22,7 @@ export function AccountScreen() {
       <Pressable
         style={styles.button}
         onPress={async () => {
+          await forgetPhone();
           await session.logout();
         }}
       >

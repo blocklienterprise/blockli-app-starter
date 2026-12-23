@@ -41,7 +41,9 @@ Connection URL or token into a file in this repository.
 - **UI only.** This app owns screens, components, navigation and styling.
 - **All data comes from the SDK.** Import hooks from `@blocklienterprise/runtime`
   and helpers and types from `@blocklienterprise/core`. Never add `fetch`, axios,
-  full endpoint URLs or request code to this app. If the SDK has no hook for what is
+  full endpoint URLs or request code to this app. The customer's own APIs are the
+  only addresses in the code, declared once in `src/custom-development/services.ts`
+  (see App modes below). If the SDK has no hook for what is
   needed, stop and say so instead of working around it.
 - **Custom endpoints on the site** (REST routes a plugin adds to the member's
   WordPress site) are reached with `useSiteQuery(path)` to read and
@@ -57,6 +59,38 @@ Connection URL or token into a file in this repository.
   identifier, EAS project ID or local address into the code or config. Studio
   injects them (see `app.config.js` and `src/config.ts`).
 - **No secrets.** Never create or commit `.env` files, credential files, keys or tokens.
+
+## App modes
+
+The app's mode is set in Studio (Setup › App mode), never in code. The same code
+runs in every mode by reading what Studio builds into the app (`src/config.ts`):
+
+- **WordPress:** settings from the site (`CONFIG_URL`), WordPress sign-in.
+- **Hybrid:** built-in settings (`BUILT_IN_SETTINGS`), Clerk sign-in, and a
+  WordPress site for community features. The SDK signs the member in to the site
+  too; never call the site's sign-in or exchange routes yourself.
+- **Standalone:** built-in settings, Clerk sign-in, no WordPress site.
+
+Rules that follow from this:
+
+- **WordPress hooks only work with a site.** With none, `useCollection`, `useDetail`,
+  `useSiteQuery` and `useSiteMutation` return `unavailable` and send nothing: show a
+  placeholder (as `HomeScreen.tsx` does), never hide the section or show an error.
+  `useWordPressSite()` says whether a site is connected.
+- **The customer's own APIs** are declared once with `defineService({ baseUrl, auth })`
+  in `src/custom-development/services.ts`, and read and written only with
+  `useServiceQuery` / `useServiceMutation` (see `ExampleScreen.tsx`). `auth: "member"`
+  sends the signed-in member's Clerk token; the customer's server checks it. No other
+  addresses go in the code, and no `fetch`.
+- **Sign-in with Clerk** is wired in `App.tsx` (`useClerkExternalAuth` passed to
+  `useBlockliSession`) and switches on when Studio supplies
+  `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. Sign out only with `useSession().logout()`,
+  which signs out of Clerk too. Only the publishable key may appear in the app;
+  never add Clerk's secret key, or any secret, to this repository.
+- **Push notifications** are registered in `src/notifications.ts` after sign-in
+  through the SDK's `useRegisterDevice()`, which sends them to the site or to
+  Studio depending on the mode. Call `useForgetPhone()` before signing out, as
+  `AccountScreen.tsx` does.
 
 ## Files Studio owns
 
@@ -83,7 +117,9 @@ Prefer solving the task in TypeScript with what is already installed.
   `src/screens/PostDetailScreen.tsx`.
 - **Signed-in user and config:** `useBlockli()`.
 - **Sign-in and sign-out:** `useSession()` from `src/session.tsx`. Do not
-  implement authentication yourself.
+  implement authentication yourself. Apps that use Clerk show
+  `src/screens/ClerkSignInScreen.tsx` (Clerk's own sign-in page) instead of the
+  WordPress `LoginScreen.tsx`.
 - **Apple and Google sign-in:** render `session.socialProviders` and call
   `session.socialLogin(provider)`, as `src/screens/LoginScreen.tsx` does. Never
   collect provider tokens, read provider settings or call a sign-in endpoint

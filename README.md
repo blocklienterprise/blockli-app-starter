@@ -8,6 +8,29 @@ This project is built, previewed and released through **Blockli Studio**. It is
 not designed to run on its own: Studio supplies the app's identity, its
 configuration, and access to the Blockli SDK.
 
+## Your app's mode
+
+One project covers every kind of app built from its own code. Choose the mode in
+Studio (Setup › App mode); this code reads what Studio builds into the app and
+adapts, so there is nothing to switch here.
+
+| Mode | Settings come from | Members sign in with | WordPress screens |
+|---|---|---|---|
+| **WordPress** | Your WordPress site | WordPress (plus Apple and Google, if on) | Work as usual |
+| **Hybrid** | Built into the app by Studio | Clerk, and the SDK signs them in to your site too | Work as usual |
+| **Standalone** | Built into the app by Studio | Clerk | Show a "no site connected" placeholder |
+
+- **Clerk sign-in** turns on when you set Clerk in Studio (Setup › Sign-in). The app
+  then shows Clerk's sign-in page, which offers every sign-in method switched on in
+  your Clerk dashboard. Only the publishable key goes in the app; never put Clerk's
+  secret key in this repository. Register your iOS and Android apps in Clerk
+  (Native applications) so its sign-in page can return to the app.
+- **Your own APIs** are declared once in `src/custom-development/services.ts` and read
+  with `useServiceQuery()`; the "Custom" tab shows an example.
+- **Push notifications:** once a member signs in, the phone is registered so you can
+  send it pushes (from your WordPress site, or from Studio's Push page for apps
+  without one). `src/notifications.ts` does this; there is nothing to set up.
+
 ## Getting started
 
 1. **Copy this repository** into your own GitHub account (use it as a template, or fork it).
@@ -76,18 +99,19 @@ Commit and push the change, rebuild in Studio, then carry on.
 ## Project layout
 
 ```
-App.tsx                     Starts the app: loads config, restores sign-in, shows login or tabs
+App.tsx                     Starts the app: loads settings, restores sign-in, shows sign-in or tabs
 assets/                     Placeholder icon and splash images. Studio replaces them with your branding
 app.json, app.config.js     App settings. Identity values are left empty for Studio to fill in
 src/
-  config.ts                 The config URL Studio provides, and storage key names
+  config.ts                 What Studio builds into the app (settings, Clerk key), and storage key names
   session.tsx               Shares the sign-in session with every screen
+  notifications.ts          Registers the phone for push notifications after sign-in
   theme.ts                  Colours, spacing and type sizes
   navigation/               The tab bar and screen stack
-  screens/                  Login, Home (list), PostDetail, Account
+  screens/                  Login, Clerk sign-in, Home (list), PostDetail, Account
   components/               Shared UI pieces
   lib/                      Small helpers
-  custom-development/       Your code goes here
+  custom-development/       Your code goes here, including services.ts for your own APIs
 ```
 
 ## Where to put your code
@@ -108,7 +132,8 @@ The tab bar has two modes, chosen by `TAB_BAR` in
 
 The other screens are examples of the two patterns you will use most:
 
-- **A list:** `src/screens/HomeScreen.tsx` uses `useCollection("posts")`.
+- **A list:** `src/screens/HomeScreen.tsx` uses `useCollection("posts")`. It reads
+  the WordPress site, so in a standalone app it shows a placeholder instead.
 - **A detail view:** `src/screens/PostDetailScreen.tsx` uses `useDetail("post", item)`.
 
 ## Apple and Google sign-in
@@ -127,7 +152,8 @@ build you create in Studio, not through local sync. Apple sign-in appears on iOS
   and helpers from `@blocklienterprise/core`. Do not call `fetch` or build API
   URLs in your screens.
 - **Do not hardcode identity.** No site URLs, app IDs, bundle identifiers or
-  project IDs in the code. Studio injects them.
+  project IDs in the code. Studio injects them. Your own APIs' addresses are the one
+  exception, declared once in `src/custom-development/services.ts`.
 - **Leave the build setup to Studio.** Do not add `eas.json`, `expo-dev-client`,
   `expo-updates` or an `.npmrc`. Studio adds what each build needs.
 - **Never commit secrets.** The `.gitignore` already excludes credential files; keep it

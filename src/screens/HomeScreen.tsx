@@ -20,8 +20,20 @@ function postImages(item: PostProps): { previewUrl: string; featuredUrl: string 
 
 // A list screen. useCollection() fetches, caches and paginates; this screen
 // only decides how the items look. Swap "posts" for any other collection type.
+// It reads the WordPress site, so apps without one show a placeholder.
 export function HomeScreen({ navigation }: Props) {
   const posts = useCollection<PostProps>("posts");
+
+  // An app without a WordPress site: nothing is requested. Show a placeholder
+  // (or remove this tab and use your own screens instead).
+  if (posts.unavailable) {
+    return (
+      <ScreenState
+        title="No WordPress site connected"
+        message="Posts from your site appear here once the app is connected to a WordPress site in Blockli Studio."
+      />
+    );
+  }
 
   if (posts.loading && posts.items.length === 0) {
     return <ScreenState busy />;

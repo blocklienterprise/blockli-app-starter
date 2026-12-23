@@ -98,6 +98,10 @@ export function usePushRegistration() {
 
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
+    // One attempt at a time: a call while one is running asks for one more
+    // run after it, instead of a second attempt (and a second retry timer).
+    let running = false;
+    let again = false;
 
     // Returns true when the phone is registered with a push token, or when there
     // is nothing a retry could fix (a simulator, or pushes turned off; coming back
@@ -127,13 +131,26 @@ export function usePushRegistration() {
     function run() {
       if (retryTimer) clearTimeout(retryTimer);
       retryTimer = undefined;
+      if (running) {
+        again = true;
+        return;
+      }
+      running = true;
       register()
         .catch((error) => {
           logPushProblem("registering this phone failed", error);
           return false;
         })
         .then((done) => {
+          running = false;
           if (!live) return;
+          if (again) {
+            // Asked again while this one ran (new token, back on screen): run
+            // that request now rather than scheduling a retry for this one.
+            again = false;
+            run();
+            return;
+          }
           if (done) {
             failures = 0;
             return;

@@ -29,7 +29,14 @@ export function ExampleScreen() {
 
       <Text style={styles.heading}>From your API</Text>
       <View style={styles.card}>
-        {me.unavailable ? (
+        {me.unavailable?.reason === "not-signed-in" ? (
+          // The service takes the member's sign-in, which comes from Clerk: an app
+          // whose members sign in with WordPress never sends it.
+          <Text style={styles.body}>
+            Sign in with Clerk to load your data here. For data anyone may see, set auth to "none" in
+            src/custom-development/services.ts.
+          </Text>
+        ) : me.unavailable ? (
           <Text style={styles.body}>
             Not connected yet. Add your API's address in src/custom-development/services.ts to load
             your own data here.

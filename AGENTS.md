@@ -80,7 +80,10 @@ Rules that follow from this:
 - **The customer's own APIs** are declared once with `defineService({ baseUrl, auth })`
   in `src/custom-development/services.ts`, and read and written only with
   `useServiceQuery` / `useServiceMutation` (see `ExampleScreen.tsx`). `auth: "member"`
-  sends the signed-in member's Clerk token; the customer's server checks it. No other
+  sends the signed-in member's Clerk token; the customer's server checks it. Without a Clerk
+  sign-in (always so in WordPress mode) such a service is never called and the
+  hooks report `unavailable` with reason `"not-signed-in"`: show a sign-in note,
+  or use `auth: "none"` for data anyone may see. No other
   addresses go in the code, and no `fetch`.
 - **Sign-in with Clerk** is wired in `App.tsx` (`useClerkExternalAuth` passed to
   `useBlockliSession`) and switches on when Studio supplies

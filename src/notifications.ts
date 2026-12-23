@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Application from "expo-application";
 import Constants from "expo-constants";
@@ -84,7 +84,9 @@ async function pushToken(): Promise<{ token?: string; missing?: NoToken }> {
   }
 }
 
-/** Registers this phone while a member is signed in, and again when its push token changes. */
+const RETRY_DELAYS_MS = [30_000, 120_000, 600_000];
+
+/** Registers this phone while a member is signed in: again when its push token changes, when the app comes back on screen, and a few times after a failure. */
 export function usePushRegistration() {
   const { authUser } = useBlockli();
   const { registerDevice } = useRegisterDevice();
@@ -94,9 +96,15 @@ export function usePushRegistration() {
     if (!signedIn) return undefined;
     let live = true;
 
-    async function register() {
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
+
+    // Returns true when the phone is registered with a push token, or when there
+    // is nothing a retry could fix (a simulator, or pushes turned off; coming back
+    // to the app checks again, in case the member turned them on in Settings).
+    async function register(): Promise<boolean> {
       const [uuid, push, hardware] = await Promise.all([deviceId(), pushToken(), hardwareId()]);
-      if (!live) return;
+      if (!live) return true;
       const result = await registerDevice({
         uuid,
         expoPushToken: push.token,
@@ -108,16 +116,49 @@ export function usePushRegistration() {
       });
       if (!result.ok) {
         logPushProblem("registering this phone failed", `${result.status || "no answer"} ${result.error || ""}`.trim());
+        return false;
       }
+      return push.missing !== "token-failed";
     }
 
-    const run = () => register().catch((error) => logPushProblem("registering this phone failed", error));
+    // Tries now; after a failure, tries again a few times, waiting longer each
+    // time (30 s, 2 min, 10 min). The SDK sends nothing when the registration
+    // hasn't changed, so trying again is cheap.
+    function run() {
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = undefined;
+      register()
+        .catch((error) => {
+          logPushProblem("registering this phone failed", error);
+          return false;
+        })
+        .then((done) => {
+          if (!live) return;
+          if (done) {
+            failures = 0;
+            return;
+          }
+          const wait = RETRY_DELAYS_MS[failures];
+          failures += 1;
+          if (wait !== undefined) retryTimer = setTimeout(run, wait);
+        });
+    }
+
     run();
     // The token changed: read the new one in Expo's format and register again.
-    const subscription = Notifications.addPushTokenListener(run);
+    const tokenSubscription = Notifications.addPushTokenListener(run);
+    // Back on screen: try again (fresh retries), e.g. after a network failure or
+    // after the member turned notifications on in Settings.
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      failures = 0;
+      run();
+    });
     return () => {
       live = false;
-      subscription.remove();
+      if (retryTimer) clearTimeout(retryTimer);
+      tokenSubscription.remove();
+      appStateSubscription.remove();
     };
   }, [signedIn, registerDevice]);
 }

@@ -19,6 +19,7 @@
     "plugins": [
       "expo-sqlite",
       "expo-status-bar",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {

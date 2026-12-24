@@ -79,12 +79,18 @@ function Boot({ externalAuth }: { externalAuth?: BlockliExternalAuth }) {
     ...(externalAuth ? { externalAuth } : {}),
   });
   const providerProps = useManagedBlockliProviderProps({});
+  // Before the app's settings load there are no translations yet, so these
+  // show their English default; the keys let a translated build replace them.
+  const { t } = useTranslation();
 
   if (!CONFIG_URL && !BUILT_IN_SETTINGS) {
     return (
       <ScreenState
-        title="This app is not connected yet"
-        message="Blockli Studio supplies the app's settings when it builds or previews this project. Start a preview from Studio to run it."
+        title={t("boot.notConnected.title", { defaultValue: "This app is not connected yet" })}
+        message={t("boot.notConnected.message", {
+          defaultValue:
+            "Blockli Studio supplies the app's settings when it builds or previews this project. Start a preview from Studio to run it.",
+        })}
       />
     );
   }
@@ -93,9 +99,13 @@ function Boot({ externalAuth }: { externalAuth?: BlockliExternalAuth }) {
     return (
       <ScreenState
         busy={session.loadingConfig || !session.configError}
-        title={session.configError ? "Could not load the app" : "Loading"}
+        title={
+          session.configError
+            ? t("boot.loadFailed", { defaultValue: "Could not load the app" })
+            : t("boot.loading", { defaultValue: "Loading" })
+        }
         message={session.configError}
-        actionLabel={session.configError ? "Try again" : undefined}
+        actionLabel={session.configError ? t("boot.tryAgain", { defaultValue: "Try again" }) : undefined}
         onAction={() => session.fetchConfig(session.configUrl)}
       />
     );

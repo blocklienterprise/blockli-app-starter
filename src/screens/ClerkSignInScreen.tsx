@@ -68,14 +68,14 @@ const styles = StyleSheet.create({
   primary: {
     alignItems: "center",
     marginTop: spacing.md,
-    paddingVertical: 14,
+    paddingVertical: spacing.button,
     borderRadius: radius.sm,
     backgroundColor: colors.primary,
   },
   primaryLabel: { ...typography.body, color: colors.onPrimary, fontWeight: "600" },
   secondary: {
     alignItems: "center",
-    paddingVertical: 14,
+    paddingVertical: spacing.button,
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.border,

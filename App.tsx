@@ -61,6 +61,46 @@ function AuthGate({ session, usesClerk }: { session: Session; usesClerk: boolean
   );
 }
 
+// What shows before the app's settings have loaded. With no settings at all
+// there are no translations, so the English defaults show.
+function BootMessage({
+  kind,
+  busy,
+  error,
+  onRetry,
+}: {
+  kind: "notConnected" | "loading" | "loadFailed";
+  busy?: boolean;
+  error?: string;
+  onRetry?: () => void;
+}) {
+  const { t } = useTranslation();
+  if (kind === "notConnected") {
+    return (
+      <ScreenState
+        title={t("boot.notConnected.title", { defaultValue: "This app is not connected yet" })}
+        message={t("boot.notConnected.message", {
+          defaultValue:
+            "Blockli Studio supplies the app's settings when it builds or previews this project. Start a preview from Studio to run it.",
+        })}
+      />
+    );
+  }
+  return (
+    <ScreenState
+      busy={busy}
+      title={
+        kind === "loadFailed"
+          ? t("boot.loadFailed", { defaultValue: "Could not load the app" })
+          : t("boot.loading", { defaultValue: "Loading" })
+      }
+      message={error}
+      actionLabel={kind === "loadFailed" ? t("boot.tryAgain", { defaultValue: "Try again" }) : undefined}
+      onAction={onRetry}
+    />
+  );
+}
+
 // Loads the app's settings and restores any saved sign-in, then mounts
 // <BlockliProvider> so every screen below it can use the SDK hooks. <LocaleProvider>
 // loads the app's translated text for useTranslation().
@@ -79,35 +119,23 @@ function Boot({ externalAuth }: { externalAuth?: BlockliExternalAuth }) {
     ...(externalAuth ? { externalAuth } : {}),
   });
   const providerProps = useManagedBlockliProviderProps({});
-  // Before the app's settings load there are no translations yet, so these
-  // show their English default; the keys let a translated build replace them.
-  const { t } = useTranslation();
 
   if (!CONFIG_URL && !BUILT_IN_SETTINGS) {
-    return (
-      <ScreenState
-        title={t("boot.notConnected.title", { defaultValue: "This app is not connected yet" })}
-        message={t("boot.notConnected.message", {
-          defaultValue:
-            "Blockli Studio supplies the app's settings when it builds or previews this project. Start a preview from Studio to run it.",
-        })}
-      />
-    );
+    return <BootMessage kind="notConnected" />;
   }
 
   if (!session.sessionRestored || !providerProps.config) {
     return (
-      <ScreenState
-        busy={session.loadingConfig || !session.configError}
-        title={
-          session.configError
-            ? t("boot.loadFailed", { defaultValue: "Could not load the app" })
-            : t("boot.loading", { defaultValue: "Loading" })
-        }
-        message={session.configError}
-        actionLabel={session.configError ? t("boot.tryAgain", { defaultValue: "Try again" }) : undefined}
-        onAction={() => session.fetchConfig(session.configUrl)}
-      />
+      // Hybrid and standalone apps have their settings built in, translations
+      // included, so these messages are translated before the app loads too.
+      <LocaleProvider config={BUILT_IN_SETTINGS ?? undefined}>
+        <BootMessage
+          kind={session.configError ? "loadFailed" : "loading"}
+          busy={session.loadingConfig || !session.configError}
+          error={session.configError}
+          onRetry={() => session.fetchConfig(session.configUrl)}
+        />
+      </LocaleProvider>
     );
   }
 

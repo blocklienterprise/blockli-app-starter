@@ -1,7 +1,7 @@
 import React from "react";
 import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useCollection, type PostProps } from "@blocklienterprise/runtime";
+import { useCollection, useTranslation, type PostProps } from "@blocklienterprise/runtime";
 
 import { ScreenState } from "../components/ScreenState";
 import { textField } from "../lib/text";
@@ -20,8 +20,23 @@ function postImages(item: PostProps): { previewUrl: string; featuredUrl: string 
 
 // A list screen. useCollection() fetches, caches and paginates; this screen
 // only decides how the items look. Swap "posts" for any other collection type.
+// It reads the WordPress site, so apps without one show a placeholder.
 export function HomeScreen({ navigation }: Props) {
   const posts = useCollection<PostProps>("posts");
+  const { t } = useTranslation();
+
+  // An app without a WordPress site: nothing is requested. Show a placeholder
+  // (or remove this tab and use your own screens instead).
+  if (posts.unavailable) {
+    return (
+      <ScreenState
+        title={t("site.notConnected.title", { defaultValue: "No WordPress site connected" })}
+        message={t("site.notConnected.message", {
+          defaultValue: "Posts from your site appear here once the app is connected to a WordPress site.",
+        })}
+      />
+    );
+  }
 
   if (posts.loading && posts.items.length === 0) {
     return <ScreenState busy />;

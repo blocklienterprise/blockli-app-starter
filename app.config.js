@@ -2,6 +2,9 @@
 // (name, slug, owner, bundle identifiers, associated domain, project id), so this
 // file only reads those values. Never hardcode them here or in app.json.
 //
+// Clerk sign-in is set in Studio (Setup › Sign-in); Studio passes the publishable key
+// as EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY and the Clerk plugin is added below.
+//
 // Social sign-in is switched on in WordPress. Studio reads that setting and passes
 // it to the build as the BLOCKLI_ENABLE_* flags below; this file turns each flag
 // into the native setup that provider needs.
@@ -31,9 +34,15 @@ module.exports = ({ config }) => {
   const plugins = (config.plugins || []).filter(
     (plugin) =>
       pluginName(plugin) !== "expo-apple-authentication" &&
-      pluginName(plugin) !== "@react-native-google-signin/google-signin",
+      pluginName(plugin) !== "@react-native-google-signin/google-signin" &&
+      pluginName(plugin) !== "@clerk/expo",
   );
   if (appleSignIn) plugins.push("expo-apple-authentication");
+  // Clerk sign-in (Studio: Setup › Sign-in) needs Clerk's native setup, which also
+  // lets Clerk's sign-in page return to the app. Apple sign-in through Clerk is only
+  // set up when Apple sign-in is on for the app.
+  const clerkSignIn = Boolean(String(process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || "").trim());
+  if (clerkSignIn) plugins.push(["@clerk/expo", { appleSignIn }]);
   if (googleUrlSchemes.length) {
     plugins.push([
       "@react-native-google-signin/google-signin",

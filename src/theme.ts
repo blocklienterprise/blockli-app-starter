@@ -16,6 +16,8 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
+  // Top and bottom padding inside a full-width button.
+  button: 14,
 };
 
 export const radius = {

@@ -4,7 +4,8 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/pushTokenChange.test.mjs"
   },
   "dependencies": {
     "@blocklienterprise/core": "^0.3.4",

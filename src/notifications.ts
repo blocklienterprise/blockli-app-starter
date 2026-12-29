@@ -9,6 +9,7 @@ import * as Notifications from "expo-notifications";
 import { useBlockli, useRegisterDevice } from "@blocklienterprise/runtime";
 
 import { DEVICE_ID_KEY } from "./config";
+import { createTokenChangeFilter } from "./pushTokenChange";
 
 // Push notifications: once a member is signed in, this phone is registered so the
 // app's owner can send it pushes. The SDK sends the registration to the right
@@ -163,7 +164,12 @@ export function usePushRegistration() {
 
     run();
     // The token changed: read the new one in Expo's format and register again.
-    const tokenSubscription = Notifications.addPushTokenListener(run);
+    // Only a different token counts (see pushTokenChange: on iPhone every token
+    // request fires this event, even with the same token).
+    const tokenChanged = createTokenChangeFilter();
+    const tokenSubscription = Notifications.addPushTokenListener((event) => {
+      if (tokenChanged(event.data)) run();
+    });
     // Back on screen: try again (fresh retries), e.g. after a network failure or
     // after the member turned notifications on in Settings.
     const appStateSubscription = AppState.addEventListener("change", (state) => {

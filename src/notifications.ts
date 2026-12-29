@@ -163,7 +163,16 @@ export function usePushRegistration() {
 
     run();
     // The token changed: read the new one in Expo's format and register again.
-    const tokenSubscription = Notifications.addPushTokenListener(run);
+    // On iPhone, every token request (each run asks for one) also fires this event,
+    // even when the token is the same, so only a different token counts. The first
+    // event is the answer to this app's own request: it is only noted.
+    let lastDeviceToken: string | undefined;
+    const tokenSubscription = Notifications.addPushTokenListener((event) => {
+      const token = typeof event.data === "string" ? event.data : JSON.stringify(event.data);
+      const known = lastDeviceToken;
+      lastDeviceToken = token;
+      if (known !== undefined && known !== token) run();
+    });
     // Back on screen: try again (fresh retries), e.g. after a network failure or
     // after the member turned notifications on in Settings.
     const appStateSubscription = AppState.addEventListener("change", (state) => {

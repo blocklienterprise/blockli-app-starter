@@ -48,7 +48,7 @@ Connection URL or token into a file in this repository.
 - **Custom endpoints on the site** (REST routes a plugin adds to the member's
   WordPress site) are reached with `useSiteQuery(path)` to read and
   `useSiteMutation(path, method)` to write. The path is relative to the site's REST
-  root (for example `"oatfit/v1/me/today"`); the SDK adds the site address, the
+  root (for example `"myplugin/v1/me/today"`); the SDK adds the site address, the
   member's sign-in and the cache, and refuses full addresses and `..`. Define one
   small hook per endpoint in `src/custom-development` that names the path and the
   payload type, and call that hook from screens. Read the `custom-endpoints`

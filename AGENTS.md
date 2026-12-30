@@ -90,10 +90,11 @@ Rules that follow from this:
   `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. Sign out only with `useSession().logout()`,
   which signs out of Clerk too. Only the publishable key may appear in the app;
   never add Clerk's secret key, or any secret, to this repository.
-- **Push notifications** are registered in `src/notifications.ts` after sign-in
-  through the SDK's `useRegisterDevice()`, which sends them to the site or to
-  Studio depending on the mode. Call `useForgetPhone()` before signing out, as
-  `AccountScreen.tsx` does.
+- **Push notifications** are registered by the SDK: `usePushRegistration()` in
+  `App.tsx` keeps the phone registered while a member is signed in, with the
+  site or with Studio depending on the mode. Call the SDK's `useForgetPhone()`
+  before signing out, as `AccountScreen.tsx` does. Don't write your own copy of
+  either; `src/notificationDisplay.ts` only sets how pushes look in the app.
 
 ## Files Studio owns
 

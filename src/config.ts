@@ -36,5 +36,3 @@ export const STORAGE_KEYS = {
   username: "blockli_mobile.username",
 };
 
-// Where this phone's install id is kept, for push notifications.
-export const DEVICE_ID_KEY = "blockli_mobile.device_id";

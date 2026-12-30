@@ -1,9 +1,8 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useBlockli } from "@blocklienterprise/runtime";
+import { useBlockli, useForgetPhone } from "@blocklienterprise/runtime";
 
 import { textField } from "../lib/text";
-import { useForgetPhone } from "../notifications";
 import { useSession } from "../session";
 import { colors, radius, spacing, typography } from "../theme";
 

@@ -8,8 +8,8 @@
     "test": "node --test src/pushTokenChange.test.mjs"
   },
   "dependencies": {
-    "@blocklienterprise/core": "^0.3.4",
-    "@blocklienterprise/runtime": "^0.3.4",
+    "@blocklienterprise/core": "^0.3.13",
+    "@blocklienterprise/runtime": "^0.3.19",
     "@clerk/expo": "^4.18.11",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-google-signin/google-signin": "^16.1.5",

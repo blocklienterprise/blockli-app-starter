@@ -29,7 +29,8 @@ adapts, so there is nothing to switch here.
   with `useServiceQuery()`; the "Custom" tab shows an example.
 - **Push notifications:** once a member signs in, the phone is registered so you can
   send it pushes (from your WordPress site, or from Studio's Push page for apps
-  without one). `src/notifications.ts` does this; there is nothing to set up.
+  without one). The SDK's `usePushRegistration()` in `App.tsx` does this; there is
+  nothing to set up.
 
 ## Getting started
 
@@ -105,7 +106,7 @@ app.json, app.config.js     App settings. Identity values are left empty for Stu
 src/
   config.ts                 What Studio builds into the app (settings, Clerk key), and storage key names
   session.tsx               Shares the sign-in session with every screen
-  notifications.ts          Registers the phone for push notifications after sign-in
+  notificationDisplay.ts    How a push looks when it arrives while the app is open
   theme.ts                  Colours, spacing and type sizes
   navigation/               The tab bar and screen stack
   screens/                  Login, Clerk sign-in, Home (list), PostDetail, Account

@@ -12,6 +12,7 @@ import {
   useBlockliSession,
   useClerkExternalAuth,
   useManagedBlockliProviderProps,
+  usePushRegistration,
   useTranslation,
   useWordPressSite,
   type BlockliExternalAuth,
@@ -27,7 +28,7 @@ import {
 } from "./src/config";
 import { nativeSocialAuth } from "./src/nativeSocialAuth";
 import { RootNavigator } from "./src/navigation/RootNavigator";
-import { usePushRegistration } from "./src/notifications";
+import "./src/notificationDisplay";
 import { SessionProvider, type Session } from "./src/session";
 import { ClerkSignInScreen } from "./src/screens/ClerkSignInScreen";
 import { LoginScreen } from "./src/screens/LoginScreen";
